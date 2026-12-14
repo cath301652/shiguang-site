@@ -1,0 +1,13 @@
+{
+  "name": "shiguang-site",
+  "version": "1.0.0",
+  "private": true,
+  "description": "拾光：文字、摄影、小游戏、记录，带登录注册和评论的站点",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
