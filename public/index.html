@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>拾光 · 文字 摄影 小游戏 记录</title>
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<!-- ===== 登录 / 注册 ===== -->
+<div class="auth" id="authView">
+  <div class="auth-side">
+    <div>
+      <div class="side-logo">拾光</div>
+      <h2>文字、影像、游戏<br />和一些零碎的记录。</h2>
+      <p class="side-desc">一个自己搭的小站。登录后可以看内容、写评论；注册信息和账号列表只有管理员能看到。</p>
+    </div>
+    <ul class="side-list">
+      <li><b>文字</b><span>随笔与长文</span></li>
+      <li><b>摄影</b><span>随手拍下的画面</span></li>
+      <li><b>小游戏</b><span>贪吃蛇，随时来一局</span></li>
+      <li><b>记录</b><span>管理员发布，可留言</span></li>
+    </ul>
+    <p class="side-foot">在线站点 · 账号和数据保存在服务器上</p>
+  </div>
+
+  <div class="auth-main">
+    <div class="auth-card">
+      <p class="msg" id="netMsg" role="alert"></p>
+      <div class="tabs" role="tablist">
+        <button class="tab active" type="button" data-tab="login" role="tab" aria-selected="true">登录</button>
+        <button class="tab" type="button" data-tab="register" role="tab" aria-selected="false">注册</button>
+      </div>
+
+      <form id="loginForm" class="form" novalidate>
+        <label class="field">
+          <span>用户名</span>
+          <input name="username" type="text" maxlength="20" autocomplete="username" placeholder="请输入用户名" />
+        </label>
+        <label class="field">
+          <span>密码</span>
+          <input name="password" type="password" maxlength="40" autocomplete="current-password" placeholder="请输入密码" />
+        </label>
+        <p class="msg" id="loginMsg" role="status"></p>
+        <button class="btn primary wide" type="submit">进入站点</button>
+        <p class="hint">管理员账号已创建；其他人注册后可浏览和评论。</p>
+      </form>
+
+      <form id="registerForm" class="form" hidden novalidate>
+        <label class="field">
+          <span>用户名</span>
+          <input name="username" type="text" maxlength="20" autocomplete="username" placeholder="2–20 个字符" />
+        </label>
+        <label class="field">
+          <span>密码</span>
+          <input name="password" type="password" maxlength="40" autocomplete="new-password" placeholder="至少 6 位" />
+        </label>
+        <label class="field">
+          <span>确认密码</span>
+          <input name="password2" type="password" maxlength="40" autocomplete="new-password" placeholder="再输入一次" />
+        </label>
+        <p class="msg" id="regMsg" role="status"></p>
+        <button class="btn primary wide" type="submit">创建账号</button>
+        <p class="hint">注册后只有浏览和评论权限，看不到其他人的账号信息。</p>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 站点主体 ===== -->
+<div class="shell" id="appView" hidden>
+  <aside class="sidebar" id="sidebar" aria-label="板块导航">
+    <div class="brand-row">
+      <span class="logo">拾光</span>
+      <button class="close-side" id="closeSide" type="button" aria-label="关闭菜单">×</button>
+    </div>
+    <nav class="nav" id="nav">
+      <button class="navitem active" type="button" data-view="words"><em>01</em>文字</button>
+      <button class="navitem" type="button" data-view="photos"><em>02</em>摄影</button>
+      <button class="navitem" type="button" data-view="game"><em>03</em>小游戏</button>
+      <button class="navitem" type="button" data-view="records"><em>04</em>记录</button>
+      <button class="navitem admin-only" type="button" data-view="admin" data-admin="1" hidden><em>05</em>用户管理</button>
+    </nav>
+    <div class="side-user">
+      <div class="who">
+        <b id="whoName">—</b>
+        <span id="whoRole">浏览者</span>
+      </div>
+      <button class="btn tiny ghost" id="logoutBtn" type="button">退出</button>
+    </div>
+  </aside>
+  <div class="scrim" id="scrim" hidden></div>
+
+  <main class="main">
+    <header class="topbar">
+      <button class="menu-btn" id="menuBtn" type="button" aria-label="打开菜单">
+        <span></span><span></span><span></span>
+      </button>
+      <div class="toptext">
+        <h1 id="viewTitle">文字</h1>
+        <p id="viewSub">写下来，才算发生过。</p>
+      </div>
+    </header>
+
+    <div class="content">
+      <section class="view" id="view-words" aria-label="文字板块"></section>
+
+      <section class="view" id="view-photos" hidden aria-label="摄影板块">
+        <p class="note">示例图片由页面生成，换成你自己的照片时替换 <code>js/data.js</code> 里的地址即可。</p>
+        <div class="gallery" id="gallery"></div>
+      </section>
+
+      <section class="view" id="view-game" hidden aria-label="小游戏板块">
+        <div class="game-card">
+          <div class="game-head">
+            <div class="scores">
+              <span>得分 <b id="score">0</b></span>
+              <span>最高 <b id="best">0</b></span>
+            </div>
+            <button class="btn small" id="gameBtn" type="button">开始</button>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="snake" width="440" height="440" aria-label="贪吃蛇游戏画面"></canvas>
+          </div>
+          <div class="pad" aria-label="方向控制">
+            <button type="button" data-dir="up">上</button>
+            <div>
+              <button type="button" data-dir="left">左</button>
+              <button type="button" data-dir="down">下</button>
+              <button type="button" data-dir="right">右</button>
+            </div>
+          </div>
+          <p class="hint">方向键或 WASD 控制，空格暂停。手机上可以直接在画面上滑动。</p>
+        </div>
+      </section>
+
+      <section class="view" id="view-records" hidden aria-label="记录板块">
+        <form class="record-form" id="recordForm">
+          <label class="field">
+            <span>标题</span>
+            <input name="title" type="text" maxlength="30" placeholder="一句话说清这条记录" />
+          </label>
+          <label class="field">
+            <span>内容</span>
+            <textarea name="body" rows="3" maxlength="300" placeholder="今天发生了什么"></textarea>
+          </label>
+          <p class="msg" id="recordMsg" role="status"></p>
+          <button class="btn primary" type="submit">发布记录</button>
+        </form>
+        <p class="note" id="recordNote" hidden>记录由管理员发布，你可以浏览并在下面留言。</p>
+        <ul class="records" id="records"></ul>
+      </section>
+
+      <section class="view" id="view-admin" hidden aria-label="用户管理"></section>
+    </div>
+  </main>
+</div>
+
+<!-- ===== 弹层 ===== -->
+<div class="modal" id="modal" hidden>
+  <div class="modal-scrim" data-close="1"></div>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-label="详情">
+    <button class="modal-close" id="modalClose" type="button" aria-label="关闭">×</button>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/api.js"></script>
+<script src="js/app.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
